@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ProjectStatus {
+  DRAFT
+  CLARIFYING
+  GENERATING
+  REVIEWING
+  COMPLETED
+  ARCHIVED
+}
+
+enum DocumentType {
+  PRD
+  ERD
+  DESIGN
+  AGENT
+  PROGRESS
+  API_SPEC
+  ARCHITECTURE
+}
+
+enum DocumentStatus {
+  PENDING
+  DRAFT
+  APPROVED
+}
+
+enum VersionSource {
+  GENERATE
+  REGENERATE
+  EDIT
+  RESTORE
+}
+
+enum RunStatus {
+  PENDING
+  STREAMING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum UsageStatus {
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id               String            @id @default(uuid()) @db.Char(36)
+  name             String            @db.VarChar(120)
+  email            String            @unique(map: "uq_user_email") @db.VarChar(191)
+  passwordHash     String            @map("password_hash") @db.VarChar(255)
+  role             Role              @default(USER)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.DateTime(3)
+  projects         Project[]
+  presets          TechStackPreset[]
+  documentVersions DocumentVersion[]
+  usageLogs        LlmUsageLog[]
+
+  @@index([role], map: "idx_user_role")
+  @@map("users")
+}
+
+model TechStackPreset {
+  id          String    @id @default(uuid()) @db.Char(36)
+  name        String    @unique(map: "uq_preset_name") @db.VarChar(120)
+  description String?   @db.Text
+  config      Json
+  isActive    Boolean   @default(true) @map("is_active")
+  createdById String?   @map("created_by_id") @db.Char(36)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  projects  Project[]
+
+  @@index([isActive], map: "idx_preset_active")
+  @@map("tech_stack_presets")
+}
+
+model Project {
+  id                String        @id @default(uuid()) @db.Char(36)
+  userId            String        @map("user_id") @db.Char(36)
+  techStackPresetId String?       @map("tech_stack_preset_id") @db.Char(36)
+  name              String        @db.VarChar(160)
+  description       String        @db.Text
+  problemStatement  String?       @map("problem_statement") @db.Text
+  targetUsers       String?       @map("target_users") @db.Text
+  coreFeatures      String?       @map("core_features") @db.Text
+  constraints       String?       @db.Text
+  clarifierAnswers  Json?         @map("clarifier_answers")
+  status            ProjectStatus @default(DRAFT)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt         DateTime?     @map("deleted_at") @db.DateTime(3)
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  techStackPreset TechStackPreset? @relation(fields: [techStackPresetId], references: [id], onDelete: SetNull)
+  documents       Document[]
+  generationRuns  GenerationRun[]
+  usageLogs       LlmUsageLog[]
+
+  @@index([userId, updatedAt(sort: Desc)], map: "idx_project_user_updated")
+  @@index([status], map: "idx_project_status")
+  @@index([deletedAt], map: "idx_project_deleted")
+  @@map("projects")
+}
+
+model Document {
+  id                  String         @id @default(uuid()) @db.Char(36)
+  projectId           String         @map("project_id") @db.Char(36)
+  type                DocumentType
+  status              DocumentStatus @default(PENDING)
+  latestVersionNumber Int            @default(0) @map("latest_version_number")
+  sortOrder           Int            @default(0) @map("sort_order")
+  approvedAt          DateTime?      @map("approved_at") @db.DateTime(3)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.DateTime(3)
+
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versions       DocumentVersion[]
+  generationRuns GenerationRun[]
+
+  @@unique([projectId, type], map: "uq_document_project_type")
+  @@index([projectId, sortOrder], map: "idx_document_project_sort")
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id            String        @id @default(uuid()) @db.Char(36)
+  documentId    String        @map("document_id") @db.Char(36)
+  versionNumber Int           @map("version_number")
+  content       String        @db.LongText
+  summary       String?       @db.LongText
+  source        VersionSource
+  createdById   String?       @map("created_by_id") @db.Char(36)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+
+  document  Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([documentId, versionNumber], map: "uq_version_document_number")
+  @@map("document_versions")
+}
+
+model GenerationRun {
+  id           String     @id @default(uuid()) @db.Char(36)
+  projectId    String     @map("project_id") @db.Char(36)
+  documentId   String     @map("document_id") @db.Char(36)
+  llmConfigId  String?    @map("llm_config_id") @db.Char(36)
+  stage        DocumentType
+  status       RunStatus  @default(PENDING)
+  provider     String     @db.VarChar(60)
+  model        String     @db.VarChar(120)
+  errorMessage String?    @map("error_message") @db.Text
+  startedAt    DateTime?  @map("started_at") @db.DateTime(3)
+  finishedAt   DateTime?  @map("finished_at") @db.DateTime(3)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  document  Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  llmConfig LlmConfig?    @relation(fields: [llmConfigId], references: [id], onDelete: SetNull)
+  usageLogs LlmUsageLog[]
+
+  @@index([projectId, status], map: "idx_run_project_status")
+  @@map("generation_runs")
+}
+
+model LlmConfig {
+  id        String   @id @default(uuid()) @db.Char(36)
+  name      String   @unique(map: "uq_llm_config_name") @db.VarChar(120)
+  provider  String   @db.VarChar(60)
+  model     String   @db.VarChar(120)
+  params    Json?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  generationRuns GenerationRun[]
+
+  @@index([isActive], map: "idx_llm_config_active")
+  @@map("llm_configs")
+}
+
+model LlmUsageLog {
+  id               String      @id @default(uuid()) @db.Char(36)
+  userId           String      @map("user_id") @db.Char(36)
+  projectId        String?     @map("project_id") @db.Char(36)
+  generationRunId  String?     @map("generation_run_id") @db.Char(36)
+  stage            DocumentType
+  provider         String      @db.VarChar(60)
+  model            String      @db.VarChar(120)
+  promptTokens     Int         @default(0) @map("prompt_tokens")
+  completionTokens Int         @default(0) @map("completion_tokens")
+  totalTokens      Int         @default(0) @map("total_tokens")
+  status           UsageStatus
+  createdAt        DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project       Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  generationRun GenerationRun? @relation(fields: [generationRunId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)], map: "idx_usage_user_created")
+  @@index([createdAt(sort: Desc)], map: "idx_usage_created")
+  @@index([status], map: "idx_usage_status")
+  @@map("llm_usage_logs")
+}

@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg-primary: #ffffff;
+    --color-bg-secondary: #f8fafc;
+    --color-bg-tertiary: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-muted: #94a3b8;
+    --color-brand: #2563eb;
+    --color-brand-hover: #1d4ed8;
+    --color-brand-subtle: #dbeafe;
+    --color-success: #059669;
+    --color-success-subtle: #d1fae5;
+    --color-warning: #d97706;
+    --color-warning-subtle: #fef3c7;
+    --color-error: #dc2626;
+    --color-error-subtle: #fee2e2;
+    --color-code-bg: #f8fafc;
+    --color-mermaid-bg: #ffffff;
+    --radius-none: 0;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-focus: 0 0 0 3px rgb(37 99 235 / 0.4);
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-modal-backdrop: 300;
+    --z-modal: 400;
+    --z-toast: 500;
+    --z-tooltip: 600;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  }
+
+  .dark {
+    --color-bg-primary: #0f1115;
+    --color-bg-secondary: #161a22;
+    --color-bg-tertiary: #1e2530;
+    --color-border: #2d3440;
+    --color-border-strong: #3d4654;
+    --color-text-primary: #f1f5f9;
+    --color-text-secondary: #94a3b8;
+    --color-text-muted: #5e6b7e;
+    --color-brand: #3b82f6;
+    --color-brand-hover: #60a5fa;
+    --color-brand-subtle: #1e3a5f;
+    --color-success: #10b981;
+    --color-success-subtle: #064e3b;
+    --color-warning: #f59e0b;
+    --color-warning-subtle: #78350f;
+    --color-error: #ef4444;
+    --color-error-subtle: #7f1d1d;
+    --color-code-bg: #0d1117;
+    --color-mermaid-bg: #161a22;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-bg-primary font-sans text-text-primary antialiased;
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
