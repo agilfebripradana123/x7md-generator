@@ -3,13 +3,16 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db/prisma'
 import { requireAdmin } from '@/lib/auth/guards'
 import { createLlmConfigSchema } from '@/lib/validations/admin'
+import { encryptSecret, maskApiKey } from '@/lib/crypto/secret'
 
-function sanitizeLlmConfig(config: {
+export function sanitizeLlmConfig(config: {
   id: string
   name: string
   provider: string
   model: string
   params: unknown
+  encryptedApiKey: string | null
+  apiKeyMask: string | null
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -21,8 +24,17 @@ function sanitizeLlmConfig(config: {
       : 'NINEROUTER_API_KEY'
 
   return {
-    ...config,
-    apiKeyConfigured: Boolean(process.env[apiKeyEnvName]),
+    id: config.id,
+    name: config.name,
+    provider: config.provider,
+    model: config.model,
+    params: config.params,
+    isActive: config.isActive,
+    createdAt: config.createdAt,
+    updatedAt: config.updatedAt,
+    hasStoredApiKey: Boolean(config.encryptedApiKey),
+    apiKeyMask: config.apiKeyMask,
+    hasEnvApiKey: Boolean(process.env[apiKeyEnvName]),
   }
 }
 
@@ -69,6 +81,26 @@ export async function POST(req: Request) {
     )
   }
 
+  let encryptedApiKey: string | null = null
+  let apiKeyMask: string | null = null
+  if (parsed.data.apiKey) {
+    try {
+      encryptedApiKey = encryptSecret(parsed.data.apiKey)
+      apiKeyMask = maskApiKey(parsed.data.apiKey)
+    } catch (err) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: 'ENCRYPTION_ERROR',
+            message: err instanceof Error ? err.message : 'Gagal mengenkripsi API key',
+          },
+        },
+        { status: 500 },
+      )
+    }
+  }
+
   const created = await prisma.$transaction(async (tx) => {
     if (parsed.data.isActive) {
       await tx.llmConfig.updateMany({ data: { isActive: false } })
@@ -79,6 +111,8 @@ export async function POST(req: Request) {
         provider: parsed.data.provider,
         model: parsed.data.model,
         params: (parsed.data.params as Prisma.InputJsonValue) ?? undefined,
+        encryptedApiKey,
+        apiKeyMask,
         isActive: parsed.data.isActive,
       },
     })

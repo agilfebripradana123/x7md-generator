@@ -23,6 +23,7 @@ export const createLlmConfigSchema = z.object({
   provider: z.string().trim().min(2).max(60),
   model: z.string().trim().min(1).max(120),
   params: z.record(z.string(), z.unknown()).optional().nullable(),
+  apiKey: z.string().trim().max(512).optional().nullable(),
   isActive: z.boolean().default(false),
 })
 
@@ -32,6 +33,8 @@ export const updateLlmConfigSchema = z
     provider: z.string().trim().min(2).max(60).optional(),
     model: z.string().trim().min(1).max(120).optional(),
     params: z.record(z.string(), z.unknown()).optional().nullable(),
+    apiKey: z.string().trim().max(512).optional().nullable(),
+    clearApiKey: z.boolean().optional(),
     isActive: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

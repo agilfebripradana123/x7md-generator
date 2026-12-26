@@ -15,7 +15,9 @@ interface LlmConfigRow {
   model: string
   params: Record<string, unknown> | null
   isActive: boolean
-  apiKeyConfigured?: boolean
+  hasStoredApiKey?: boolean
+  apiKeyMask?: string | null
+  hasEnvApiKey?: boolean
 }
 
 export default function AdminLlmConfigsPage() {
@@ -33,6 +35,9 @@ export default function AdminLlmConfigsPage() {
   const [paramsText, setParamsText] = useState(
     '{\n  "baseUrl": "http://127.0.0.1:20128/v1",\n  "apiKeyEnvName": "NINEROUTER_API_KEY",\n  "temperature": 0.3\n}',
   )
+  const [apiKey, setApiKey] = useState('')
+  const [showApiKey, setShowApiKey] = useState(false)
+  const [clearApiKey, setClearApiKey] = useState(false)
   const [isActive, setIsActive] = useState(false)
 
   const loadConfigs = useCallback(async () => {
@@ -65,6 +70,9 @@ export default function AdminLlmConfigsPage() {
     setParamsText(
       '{\n  "baseUrl": "http://127.0.0.1:20128/v1",\n  "apiKeyEnvName": "NINEROUTER_API_KEY",\n  "temperature": 0.3\n}',
     )
+    setApiKey('')
+    setShowApiKey(false)
+    setClearApiKey(false)
     setIsActive(false)
     setModalOpen(true)
   }
@@ -75,6 +83,9 @@ export default function AdminLlmConfigsPage() {
     setProvider(row.provider)
     setModel(row.model)
     setParamsText(JSON.stringify(row.params ?? {}, null, 2))
+    setApiKey('')
+    setShowApiKey(false)
+    setClearApiKey(false)
     setIsActive(row.isActive)
     setModalOpen(true)
   }
@@ -103,6 +114,8 @@ export default function AdminLlmConfigsPage() {
           provider,
           model,
           params: parsedParams,
+          ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}),
+          ...(editing && clearApiKey ? { clearApiKey: true } : {}),
           isActive,
         }),
       })
@@ -179,6 +192,7 @@ export default function AdminLlmConfigsPage() {
                 <th className="px-4 py-3 font-semibold">Nama</th>
                 <th className="px-4 py-3 font-semibold">Provider</th>
                 <th className="px-4 py-3 font-semibold">Model</th>
+                <th className="px-4 py-3 font-semibold">API Key</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="px-4 py-3 text-right font-semibold">Aksi</th>
               </tr>
@@ -194,6 +208,15 @@ export default function AdminLlmConfigsPage() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-[var(--color-text-primary)]">
                     {row.model}
+                  </td>
+                  <td className="px-4 py-3">
+                    {row.hasStoredApiKey ? (
+                      <Badge tone="brand">DB: {row.apiKeyMask || '••••'}</Badge>
+                    ) : row.hasEnvApiKey ? (
+                      <Badge tone="success">ENV</Badge>
+                    ) : (
+                      <Badge tone="neutral">Belum diatur</Badge>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={row.isActive ? 'success' : 'neutral'}>
@@ -247,6 +270,38 @@ export default function AdminLlmConfigsPage() {
             onChange={(e) => setModel(e.target.value)}
             hint="Contoh: bansossss, gpt-4o-mini"
           />
+          <div className="space-y-1.5">
+            <Input
+              label="API Key (Opsional, dienkripsi AES-256-GCM)"
+              type={showApiKey ? 'text' : 'password'}
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder={
+                editing?.hasStoredApiKey
+                  ? `Tersimpan: ${editing.apiKeyMask} — kosongkan jika tidak diganti`
+                  : 'sk-...'
+              }
+            />
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => setShowApiKey((v) => !v)}
+                className="text-[var(--color-brand)] hover:underline"
+              >
+                {showApiKey ? 'Sembunyikan' : 'Lihat'} API key
+              </button>
+              {editing?.hasStoredApiKey && (
+                <label className="flex items-center gap-1.5 text-[var(--color-error)]">
+                  <input
+                    type="checkbox"
+                    checked={clearApiKey}
+                    onChange={(e) => setClearApiKey(e.target.checked)}
+                  />
+                  Hapus API key tersimpan
+                </label>
+              )}
+            </div>
+          </div>
           <Textarea
             label="Params (JSON)"
             className="font-mono text-xs"

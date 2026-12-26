@@ -3,6 +3,8 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db/prisma'
 import { requireAdmin } from '@/lib/auth/guards'
 import { updateLlmConfigSchema } from '@/lib/validations/admin'
+import { encryptSecret, maskApiKey } from '@/lib/crypto/secret'
+import { sanitizeLlmConfig } from '@/app/api/admin/llm-configs/route'
 
 type RouteContext = {
   params: Promise<{ id: string }>
@@ -46,6 +48,30 @@ export async function PATCH(req: Request, context: RouteContext) {
     )
   }
 
+  let nextEncryptedApiKey: string | null | undefined
+  let nextApiKeyMask: string | null | undefined
+
+  if (parsed.data.clearApiKey) {
+    nextEncryptedApiKey = null
+    nextApiKeyMask = null
+  } else if (parsed.data.apiKey) {
+    try {
+      nextEncryptedApiKey = encryptSecret(parsed.data.apiKey)
+      nextApiKeyMask = maskApiKey(parsed.data.apiKey)
+    } catch (err) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: 'ENCRYPTION_ERROR',
+            message: err instanceof Error ? err.message : 'Gagal mengenkripsi API key',
+          },
+        },
+        { status: 500 },
+      )
+    }
+  }
+
   const updated = await prisma.$transaction(async (tx) => {
     if (parsed.data.isActive === true) {
       await tx.llmConfig.updateMany({
@@ -63,12 +89,14 @@ export async function PATCH(req: Request, context: RouteContext) {
         ...(parsed.data.params !== undefined
           ? { params: parsed.data.params as Prisma.InputJsonValue }
           : {}),
+        ...(nextEncryptedApiKey !== undefined ? { encryptedApiKey: nextEncryptedApiKey } : {}),
+        ...(nextApiKeyMask !== undefined ? { apiKeyMask: nextApiKeyMask } : {}),
         ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
       },
     })
   })
 
-  return NextResponse.json({ success: true, data: updated })
+  return NextResponse.json({ success: true, data: sanitizeLlmConfig(updated) })
 }
 
 export async function DELETE(_req: Request, context: RouteContext) {

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
+import { decryptSecret } from '@/lib/crypto/secret'
 
 export interface LlmRuntimeConfig {
   id: string | null
@@ -40,7 +41,11 @@ export async function resolveActiveLlmConfig(): Promise<LlmRuntimeConfig> {
       : 'NINEROUTER_API_KEY'
 
   const apiKey =
-    process.env[apiKeyEnvName] || process.env.NINEROUTER_API_KEY || process.env.LLM_API_KEY || ''
+    (dbConfig?.encryptedApiKey ? decryptSecret(dbConfig.encryptedApiKey) : '') ||
+    process.env[apiKeyEnvName] ||
+    process.env.NINEROUTER_API_KEY ||
+    process.env.LLM_API_KEY ||
+    ''
   const temperature = typeof params.temperature === 'number' ? params.temperature : 0.3
   const maxTokens = typeof params.maxTokens === 'number' ? params.maxTokens : 4096
 
