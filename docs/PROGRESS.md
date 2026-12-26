@@ -2,13 +2,13 @@
 
 ## Status Proyek
 
-| Fase       | Deskripsi                   | Status             | Progres |
-| ---------- | --------------------------- | ------------------ | ------- |
-| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
-| **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
-| **Fase 2** | Backend / API & Auth        | ✅ Selesai         | 100%    |
-| **Fase 3** | Frontend & UI               | 🔄 Sedang Berjalan | 75%     |
-| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
+| Fase       | Deskripsi                   | Status           | Progres |
+| ---------- | --------------------------- | ---------------- | ------- |
+| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai       | 100%    |
+| **Fase 1** | Database & Seeder           | ✅ Selesai       | 100%    |
+| **Fase 2** | Backend / API & Auth        | ✅ Selesai       | 100%    |
+| **Fase 3** | Frontend & UI               | ✅ Selesai       | 100%    |
+| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai | 0%      |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
 
@@ -179,9 +179,9 @@
 
 ### 3.7 Admin Panel
 
-- [ ] **[T3.25]** `/admin/presets` — table CRUD inline, toggle active
-- [ ] **[T3.26]** `/admin/llm-configs` — table CRUD, JSON params editor modal, toggle active (mutex)
-- [ ] **[T3.27]** `/admin/usage` — stat cards + paginated logs table, filter bar, export CSV
+- [x] **[T3.25]** `/admin/presets` — table CRUD inline, toggle active
+- [x] **[T3.26]** `/admin/llm-configs` — table CRUD, JSON params editor modal, toggle active (mutex)
+- [x] **[T3.27]** `/admin/usage` — stat cards + paginated logs table, filter bar, export CSV
 
 ### 3.8 Global UX Polish
 
