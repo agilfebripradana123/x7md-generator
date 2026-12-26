@@ -7,7 +7,7 @@
 | **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
 | **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
 | **Fase 2** | Backend / API & Auth        | ✅ Selesai         | 100%    |
-| **Fase 3** | Frontend & UI               | 🔄 Sedang Berjalan | 30%     |
+| **Fase 3** | Frontend & UI               | 🔄 Sedang Berjalan | 75%     |
 | **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
@@ -157,14 +157,14 @@
 
 ### 3.4 Pipeline View (`/projects/[id]/pipeline`)
 
-- [ ] **[T3.12]** PipelineProgress horizontal stepper (PRD→ERD→DESIGN→AGENT→PROGRESS)
-- [ ] **[T3.13]** DocumentEditor split view (Editor/Preview) — responsive tabs di mobile
+- [x] **[T3.12]** PipelineProgress horizontal stepper (PRD→ERD→DESIGN→AGENT→PROGRESS)
+- [x] **[T3.13]** DocumentEditor split view (Editor/Preview) — responsive tabs di mobile
 - [ ] **[T3.14]** Editor toolbar (markdown shortcuts, mermaid insert snippet)
-- [ ] **[T3.15]** LivePreview dengan `react-markdown` + `rehype-mermaid` + `remark-gfm`
-- [ ] **[T3.16]** Streaming SSE hook (`useSSEGeneration`) — append chunk ke editor state, auto-scroll
-- [ ] **[T3.17]** GateActions: Approve / Edit / Regenerate — loading state, disabled saat streaming
-- [ ] **[T3.18]** ErrorBanner inline + retry button
-- [ ] **[T3.19]** VersionHistory drawer/sidebar — list versions, diff preview, restore confirm modal
+- [x] **[T3.15]** LivePreview dengan `react-markdown` + `rehype-mermaid` + `remark-gfm`
+- [x] **[T3.16]** Streaming SSE hook (`useSSEGeneration`) — append chunk ke editor state, auto-scroll
+- [x] **[T3.17]** GateActions: Approve / Edit / Regenerate — loading state, disabled saat streaming
+- [x] **[T3.18]** ErrorBanner inline + retry button
+- [x] **[T3.19]** VersionHistory drawer/sidebar — list versions, diff preview, restore confirm modal
 
 ### 3.5 Project Detail / History
 
@@ -174,8 +174,8 @@
 
 ### 3.6 Export & Prompt
 
-- [ ] **[T3.23]** ExportModal — checklist doc types, filename input, download ZIP
-- [ ] **[T3.24]** CopyPromptButton — toast "Prompt disalin" + clipboard API fallback
+- [x] **[T3.23]** ExportModal — checklist doc types, filename input, download ZIP
+- [x] **[T3.24]** CopyPromptButton — toast "Prompt disalin" + clipboard API fallback
 
 ### 3.7 Admin Panel
 

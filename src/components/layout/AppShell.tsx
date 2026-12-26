@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/Button'
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { data: session } = useSession()
-  const { theme, toggleTheme } = useTheme()
+  const { toggleTheme } = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const isAdmin = session?.user?.role === 'ADMIN'
@@ -166,7 +166,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="rounded-[var(--radius-md)] border border-[var(--color-border)] p-2 text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]"
               aria-label="Toggle tema"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <Sun className="hidden h-4 w-4 dark:block" />
+              <Moon className="block h-4 w-4 dark:hidden" />
             </button>
             {session?.user && (
               <div className="flex items-center gap-2">
