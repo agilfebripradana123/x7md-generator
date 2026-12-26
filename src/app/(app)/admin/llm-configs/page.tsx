@@ -44,12 +44,15 @@ export default function AdminLlmConfigsPage() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/llm-configs')
-      const json = await res.json()
-      if (json.success) {
+      const text = await res.text()
+      const json = text ? JSON.parse(text) : null
+      if (res.ok && json?.success) {
         setConfigs(json.data)
       } else {
-        showToast(json.error?.message || 'Gagal memuat LLM config', 'error')
+        showToast(json?.error?.message || `Gagal memuat LLM config (${res.status})`, 'error')
       }
+    } catch {
+      showToast('Gagal terhubung ke server saat memuat LLM config', 'error')
     } finally {
       setLoading(false)
     }
