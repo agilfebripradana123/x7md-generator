@@ -152,7 +152,10 @@ export default function DashboardPage() {
             {projects.map((project) => {
               const approvedCount = project.documents.filter((d) => d.status === 'APPROVED').length
               return (
-                <Card key={project.id} className="flex flex-col justify-between p-5">
+                <Card
+                  key={project.id}
+                  className="flex flex-col justify-between p-5 transition-colors hover:border-[var(--color-border-strong)]"
+                >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <h2 className="line-clamp-1 text-base font-semibold text-[var(--color-text-primary)]">

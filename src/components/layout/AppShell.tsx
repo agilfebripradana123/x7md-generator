@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { useTheme } from '@/components/providers/AppProviders'
+import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { Badge } from '@/components/ui/Display'
 import { Button } from '@/components/ui/Button'
 
@@ -180,7 +181,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl p-4 sm:p-6">{children}</main>
+        <main className="mx-auto max-w-6xl p-4 sm:p-6">
+          <Breadcrumb />
+          {children}
+        </main>
       </div>
     </div>
   )
