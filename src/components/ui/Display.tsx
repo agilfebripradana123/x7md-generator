@@ -28,23 +28,43 @@ const STATUS_TONE: Record<string, BadgeTone> = {
   CANCELLED: 'error',
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  APPROVED: 'Disetujui',
+  COMPLETED: 'Selesai',
+  SUCCESS: 'Berhasil',
+  GENERATING: 'Membuat',
+  STREAMING: 'Membuat',
+  CLARIFYING: 'Klarifikasi',
+  REVIEWING: 'Ditinjau',
+  DRAFT: 'Draf',
+  PENDING: 'Menunggu',
+  ARCHIVED: 'Diarsipkan',
+  FAILED: 'Gagal',
+  CANCELLED: 'Dibatalkan',
+}
+
+export function getStatusLabel(status: string): string {
+  return STATUS_LABELS[status] ?? status
+}
+
 export function Badge({
   children,
   tone,
   status,
   className = '',
 }: {
-  children: ReactNode
+  children?: ReactNode
   tone?: BadgeTone
   status?: string
   className?: string
 }) {
   const resolvedTone = tone ?? (status ? (STATUS_TONE[status] ?? 'neutral') : 'neutral')
+  const label = children ?? (status ? getStatusLabel(status) : '')
   return (
     <span
       className={`inline-flex items-center rounded-[var(--radius-full)] border px-2.5 py-0.5 text-xs font-medium ${toneClasses[resolvedTone]} ${className}`}
     >
-      {children}
+      {label}
     </span>
   )
 }

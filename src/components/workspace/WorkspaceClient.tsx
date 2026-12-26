@@ -15,7 +15,7 @@ import {
   Square,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Badge, Card } from '@/components/ui/Display'
+import { Card } from '@/components/ui/Display'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { MarkdownPreview } from '@/components/workspace/MarkdownPreview'
@@ -251,6 +251,13 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
       }
       showToast(`${activeDoc.type} disetujui`, 'success')
       await loadProject()
+      if (project) {
+        const currentIdx = project.documents.findIndex((d) => d.id === activeDoc.id)
+        const nextDoc = currentIdx >= 0 ? project.documents[currentIdx + 1] : null
+        if (nextDoc) {
+          setActiveDocId(nextDoc.id)
+        }
+      }
     } finally {
       setApproving(false)
     }
@@ -330,45 +337,87 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={handleCopyPrompt}>
             <Copy className="h-3.5 w-3.5" />
-            Copy Prompt
+            Salin Prompt
           </Button>
           <Button variant="secondary" size="sm" onClick={handleExportZip}>
             <Download className="h-3.5 w-3.5" />
-            Export .zip
+            Unduh .zip
           </Button>
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {project.documents.map((doc, idx) => {
-          const locked = idx > 0 && project.documents[idx - 1].status !== 'APPROVED'
-          const selected = doc.id === activeDoc?.id
-          return (
-            <button
-              key={doc.id}
-              type="button"
-              onClick={() => {
-                setErrorBanner('')
-                setActiveDocId(doc.id)
-              }}
-              title={
-                locked
-                  ? `Setujui ${project.documents[idx - 1].type} terlebih dahulu`
-                  : `Buka ${doc.type}`
-              }
-              className={`flex shrink-0 items-center gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-xs font-medium transition-colors ${
-                selected
-                  ? 'border-[var(--color-brand)] bg-[var(--color-brand-subtle)] text-[var(--color-brand)]'
-                  : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]'
-              }`}
-            >
-              <span className="font-mono text-[10px] opacity-70">{idx + 1}.</span>
-              {locked && <Lock className="h-3 w-3" />}
-              <span>{doc.type}</span>
-              <Badge status={doc.status}>{doc.status}</Badge>
-            </button>
-          )
-        })}
+      <div className="overflow-x-auto pb-1">
+        <div className="flex min-w-max items-center">
+          {project.documents.map((doc, idx) => {
+            const locked = idx > 0 && project.documents[idx - 1].status !== 'APPROVED'
+            const selected = doc.id === activeDoc?.id
+            const approved = doc.status === 'APPROVED'
+            const isDraft = doc.status === 'DRAFT'
+
+            return (
+              <div key={doc.id} className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorBanner('')
+                    setActiveDocId(doc.id)
+                  }}
+                  title={
+                    locked
+                      ? `Setujui ${project.documents[idx - 1].type} terlebih dahulu`
+                      : `Buka ${doc.type}`
+                  }
+                  className={`group flex items-center gap-2.5 rounded-[var(--radius-lg)] border px-3.5 py-2 text-left transition-all ${
+                    selected
+                      ? 'ring-[var(--color-brand)]/20 border-[var(--color-brand)] bg-[var(--color-brand-subtle)] shadow-[var(--shadow-sm)] ring-2'
+                      : approved
+                        ? 'border-[var(--color-success)]/40 bg-[var(--color-bg-secondary)] hover:border-[var(--color-success)]'
+                        : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      approved
+                        ? 'bg-[var(--color-success)] text-white'
+                        : selected
+                          ? 'bg-[var(--color-brand)] text-white'
+                          : isDraft
+                            ? 'bg-[var(--color-warning)] text-white'
+                            : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)]'
+                    }`}
+                  >
+                    {approved ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : locked ? (
+                      <Lock className="h-3 w-3" />
+                    ) : (
+                      idx + 1
+                    )}
+                  </span>
+                  <div className="flex flex-col">
+                    <span
+                      className={`text-xs font-semibold ${
+                        selected ? 'text-[var(--color-brand)]' : 'text-[var(--color-text-primary)]'
+                      }`}
+                    >
+                      {doc.type}
+                    </span>
+                    <span className="text-[10px] text-[var(--color-text-secondary)]">
+                      {approved ? 'Disetujui' : isDraft ? 'Draf' : locked ? 'Terkunci' : 'Menunggu'}
+                    </span>
+                  </div>
+                </button>
+                {idx < project.documents.length - 1 && (
+                  <div
+                    className={`mx-1.5 h-0.5 w-6 rounded-full ${
+                      approved ? 'bg-[var(--color-success)]' : 'bg-[var(--color-border)]'
+                    }`}
+                  />
+                )}
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       {isLocked && prevDoc && (
@@ -416,7 +465,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
                 }
               >
                 <Play className="h-3.5 w-3.5" />
-                Generate
+                Buat Dokumen
               </Button>
               {activeDoc && activeDoc.latestVersionNumber > 0 && (
                 <Button
@@ -428,7 +477,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
                   }
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Regenerate
+                  Buat Ulang
                 </Button>
               )}
             </>
@@ -463,7 +512,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
           onClick={handleApprove}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
-          Approve {activeDoc?.type}
+          Setujui {activeDoc?.type}
         </Button>
       </Card>
 
@@ -547,7 +596,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
           <Button variant="secondary" onClick={() => setRestoreTarget(null)}>
             Batal
           </Button>
-          <Button onClick={() => restoreTarget && handleRestore(restoreTarget)}>Restore</Button>
+          <Button onClick={() => restoreTarget && handleRestore(restoreTarget)}>Pulihkan</Button>
         </div>
       </Modal>
     </div>

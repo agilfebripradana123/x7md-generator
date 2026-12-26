@@ -167,7 +167,7 @@ export default function DashboardPage() {
                       <span>{project.techStackPreset?.name || 'Custom Stack'}</span>
                       <span>•</span>
                       <span>
-                        {approvedCount}/{project.documents.length} approved
+                        {approvedCount}/{project.documents.length} disetujui
                       </span>
                     </div>
                   </div>
