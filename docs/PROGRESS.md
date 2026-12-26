@@ -2,13 +2,13 @@
 
 ## Status Proyek
 
-| Fase       | Deskripsi                   | Status           | Progres |
-| ---------- | --------------------------- | ---------------- | ------- |
-| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai       | 100%    |
-| **Fase 1** | Database & Seeder           | ⬜ Belum Dimulai | 0%      |
-| **Fase 2** | Backend / API & Auth        | ⬜ Belum Dimulai | 0%      |
-| **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai | 0%      |
-| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai | 0%      |
+| Fase       | Deskripsi                   | Status             | Progres |
+| ---------- | --------------------------- | ------------------ | ------- |
+| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
+| **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
+| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 19%     |
+| **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai   | 0%      |
+| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
 
@@ -45,16 +45,16 @@
 
 ## Fase 1: Database & Seeder
 
-- [ ] **[T1.1]** Implementasikan `prisma/schema.prisma` persis sesuai `ERD.md` (9 model, enum, index, relasi, cascade)
-- [ ] **[T1.2]** `npx prisma generate` → verifikasi client terbuat tanpa error
-- [ ] **[T1.3]** `npx prisma migrate dev --name init_schema` → migrasi baseline
-- [ ] **[T1.4]** Buat `prisma/seed.ts`:
-  - [ ] Admin user default (email/password dari env)
-  - [ ] 3 preset tech stack: Next.js+Prisma+MySQL, Laravel+Blade/API, Flutter+REST API
-  - [ ] 1 `LlmConfig` aktif (provider/model dari env)
-- [ ] **[T1.5]** `npx prisma db seed` → verifikasi data masuk
-- [ ] **[T1.6]** Script `db:reset` (migrate reset + seed) untuk CI/local
-- [ ] **[T1.7]** Verifikasi soft delete query helper di `lib/db/queries/projects.ts` (`where: { deletedAt: null }`)
+- [x] **[T1.1]** Implementasikan `prisma/schema.prisma` persis sesuai `ERD.md` (9 model, enum, index, relasi, cascade)
+- [x] **[T1.2]** `npx prisma generate` → verifikasi client terbuat tanpa error
+- [x] **[T1.3]** `npx prisma migrate dev --name init_schema` → migrasi baseline
+- [x] **[T1.4]** Buat `prisma/seed.ts`:
+  - [x] Admin user default (email/password dari env)
+  - [x] 3 preset tech stack: Next.js+Prisma+MySQL, Laravel+Blade/API, Flutter+REST API
+  - [x] 1 `LlmConfig` aktif (provider/model dari env)
+- [x] **[T1.5]** `npx prisma db seed` → verifikasi data masuk
+- [x] **[T1.6]** Script `db:reset` (migrate reset + seed) untuk CI/local
+- [x] **[T1.7]** Verifikasi soft delete query helper di `lib/db/queries/projects.ts` (`where: { deletedAt: null }`)
 
 ---
 
@@ -62,15 +62,15 @@
 
 ### 2.1 Auth & RBAC
 
-- [ ] **[T2.1]** NextAuth.js (Credentials provider) + JWT strategy
-- [ ] **[T2.2]** `lib/auth/options.ts`: callbacks `jwt` (include role, id), `session` (attach user)
-- [ ] **[T2.3]** Middleware `middleware.ts`:
+- [x] **[T2.1]** NextAuth.js (Credentials provider) + JWT strategy
+- [x] **[T2.2]** `lib/auth/options.ts`: callbacks `jwt` (include role, id), `session` (attach user)
+- [x] **[T2.3]** Middleware `middleware.ts`:
   - Protect `/dashboard/*` (auth required)
   - Protect `/admin/*` (role === ADMIN)
   - Redirect unauthenticated → `/login`
-- [ ] **[T2.4]** API `/api/auth/[...nextauth]` + halaman Login/Register (Server Actions)
-- [ ] **[T2.5]** Helper `getServerSession` wrapper dengan tipe `Session & { user: { id, role } }`
-- [ ] **[T2.6]** Ownership guard: `lib/auth/guards.ts` → `assertProjectOwnership(projectId, userId)`
+- [x] **[T2.4]** API `/api/auth/[...nextauth]` + halaman Login/Register (Server Actions)
+- [x] **[T2.5]** Helper `getServerSession` wrapper dengan tipe `Session & { user: { id, role } }`
+- [x] **[T2.6]** Ownership guard: `lib/auth/guards.ts` → `assertProjectOwnership(projectId, userId)`
 
 ### 2.2 Project CRUD
 
