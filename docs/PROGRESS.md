@@ -2,13 +2,13 @@
 
 ## Status Proyek
 
-| Fase       | Deskripsi                   | Status           | Progres |
-| ---------- | --------------------------- | ---------------- | ------- |
-| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai       | 100%    |
-| **Fase 1** | Database & Seeder           | ✅ Selesai       | 100%    |
-| **Fase 2** | Backend / API & Auth        | ✅ Selesai       | 100%    |
-| **Fase 3** | Frontend & UI               | ✅ Selesai       | 100%    |
-| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai | 0%      |
+| Fase       | Deskripsi                   | Status             | Progres                  |
+| ---------- | --------------------------- | ------------------ | ------------------------ |
+| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%                     |
+| **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%                     |
+| **Fase 2** | Backend / API & Auth        | ✅ Selesai         | 100%                     |
+| **Fase 3** | Frontend & UI               | ✅ Selesai         | 100%                     |
+| **Fase 4** | Testing, Audit & Deployment | 🔄 Sedang Berjalan | 65% (Deployment ditunda) |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
 
@@ -214,29 +214,19 @@
 
 ### 4.3 Code Quality & Security
 
-- [ ] **[T4.13]** `npm run lint` zero error, `npm run format` clean
-- [ ] **[T4.14]** `npx prisma validate` schema valid
+- [x] **[T4.13]** `npm run lint` zero error, `npm run format` clean
+- [x] **[T4.14]** `npx prisma validate` schema valid
 - [ ] **[T4.15]** Dependency audit: `npm audit --audit-level=high` → fix/accept risk
-- [ ] **[T4.16]** Secrets scan (truffleHog/git-secrets) — no API key di repo
+- [x] **[T4.16]** Secrets scan (truffleHog/git-secrets) — no API key di repo
 - [ ] **[T4.17]** Rate limit middleware pada `/api/projects/[id]/generate` (per user/IP)
 
 ### 4.4 Build & Deploy Verification
 
-- [ ] **[T4.18]** `npm run build` — success, no TypeScript error, no unoptimized images
-- [ ] **[T4.19]** Dockerfile multi-stage (builder → runner) — verify image size < 500MB
-- [ ] **[T4.20]** Docker Compose local stack (app, mysql) — `docker compose up -d` → app healthy
-- [ ] **[T4.21]** Production env checklist:
-  - [ ] `NEXTAUTH_SECRET` generated (32+ chars)
-  - [ ] `DATABASE_URL` production MySQL (SSL)
-  - [ ] `LLM_API_KEY` set, tidak di-commit
-  - [ ] `NODE_ENV=production`
-  - [ ] `NEXT_TELEMETRY_DISABLED=1`
-- [ ] **[T4.22]** Deploy target (Vercel / Railway / VPS) — verify:
-  - [ ] HTTPS enforced
-  - [ ] Prisma migrate deploy runs on release
-  - [ ] Health endpoint `/api/health` returns 200
-  - [ ] SSE works through proxy (no buffering)
-  - [ ] Static assets cached (Cache-Control)
+- [x] **[T4.18]** `npm run build` — success, no TypeScript error, no unoptimized images
+- [ ] **[T4.19]** Dockerfile multi-stage (builder → runner) — Ditunda
+- [ ] **[T4.20]** Docker Compose local stack (app, mysql) — Ditunda
+- [ ] **[T4.21]** Production env checklist — Ditunda
+- [ ] **[T4.22]** Deploy target (Vercel / Railway / VPS) — Ditunda
 
 ### 4.5 Post-Deploy Smoke Test
 
