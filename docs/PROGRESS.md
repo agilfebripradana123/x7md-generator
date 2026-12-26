@@ -2,13 +2,13 @@
 
 ## Status Proyek
 
-| Fase       | Deskripsi                   | Status             | Progres |
-| ---------- | --------------------------- | ------------------ | ------- |
-| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
-| **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
-| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 55%     |
-| **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai   | 0%      |
-| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
+| Fase       | Deskripsi                   | Status           | Progres |
+| ---------- | --------------------------- | ---------------- | ------- |
+| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai       | 100%    |
+| **Fase 1** | Database & Seeder           | ✅ Selesai       | 100%    |
+| **Fase 2** | Backend / API & Auth        | ✅ Selesai       | 100%    |
+| **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai | 0%      |
+| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai | 0%      |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
 
@@ -82,17 +82,17 @@
 
 ### 2.3 Tech Stack Preset (Admin)
 
-- [ ] **[T2.12]** `GET /api/admin/presets` — list all (include inactive)
-- [ ] **[T2.13]** `POST /api/admin/presets` — create preset
-- [ ] **[T2.14]** `PATCH /api/admin/presets/[id]` — update
-- [ ] **[T2.15]** `DELETE /api/admin/presets/[id]` — delete (hard, only if no project refs)
+- [x] **[T2.12]** `GET /api/admin/presets` — list all (include inactive)
+- [x] **[T2.13]** `POST /api/admin/presets` — create preset
+- [x] **[T2.14]** `PATCH /api/admin/presets/[id]` — update
+- [x] **[T2.15]** `DELETE /api/admin/presets/[id]` — delete (hard, only if no project refs)
 
 ### 2.4 LLM Config (Admin)
 
-- [ ] **[T2.16]** `GET /api/admin/llm-configs` — list
-- [ ] **[T2.17]** `POST /api/admin/llm-configs` — create (validate provider/model)
-- [ ] **[T2.18]** `PATCH /api/admin/llm-configs/[id]` — update, toggle `isActive` (transaction: set all inactive, set one active)
-- [ ] **[T2.19]** `DELETE /api/admin/llm-configs/[id]` — delete (only if no active run)
+- [x] **[T2.16]** `GET /api/admin/llm-configs` — list
+- [x] **[T2.17]** `POST /api/admin/llm-configs` — create (validate provider/model)
+- [x] **[T2.18]** `PATCH /api/admin/llm-configs/[id]` — update, toggle `isActive` (transaction: set all inactive, set one active)
+- [x] **[T2.19]** `DELETE /api/admin/llm-configs/[id]` — delete (only if no active run)
 
 ### 2.5 Pipeline Generation (Core)
 
@@ -116,20 +116,20 @@
 
 ### 2.6 Version History
 
-- [ ] **[T2.26]** `GET /api/projects/[id]/documents/[docId]/versions` — list versions (number, source, createdAt, createdBy)
-- [ ] **[T2.27]** `GET /api/projects/[id]/documents/[docId]/versions/[version]` — get version content + diff vs current
+- [x] **[T2.26]** `GET /api/projects/[id]/documents/[docId]/versions` — list versions (number, source, createdAt, createdBy)
+- [x] **[T2.27]** `GET /api/projects/[id]/documents/[docId]/versions/[version]` — get version content + diff vs current
 
 ### 2.7 Export & Prompt
 
-- [ ] **[T2.28]** `POST /api/projects/[id]/export` — build ZIP in memory (jszip), return `application/zip`
+- [x] **[T2.28]** `POST /api/projects/[id]/export` — build ZIP in memory (jszip), return `application/zip`
   - Include all approved/current document versions per type
   - Folder structure: root + `docs/`
-- [ ] **[T2.29]** `GET /api/projects/[id]/initial-prompt` — return composed prompt string
+- [x] **[T2.29]** `GET /api/projects/[id]/initial-prompt` — return composed prompt string
 
 ### 2.8 Admin Usage Dashboard
 
-- [ ] **[T2.30]** `GET /api/admin/usage` — aggregated stats (today/week/month tokens, top projects, top models)
-- [ ] **[T2.31]** `GET /api/admin/usage/logs` — paginated `LlmUsageLog` with filters (user, project, stage, status, date range)
+- [x] **[T2.30]** `GET /api/admin/usage` — aggregated stats (today/week/month tokens, top projects, top models)
+- [x] **[T2.31]** `GET /api/admin/usage/logs` — paginated `LlmUsageLog` with filters (user, project, stage, status, date range)
 
 ---
 
