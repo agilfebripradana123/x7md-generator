@@ -120,44 +120,8 @@ export default function AdminUsagePage() {
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Penggunaan & Log</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Pantau konsumsi token, rasio keberhasilan, dan model LLM aktif
+            Pantau konsumsi token dan model LLM aktif
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={stageFilter}
-            onChange={(e) => {
-              setPage(1)
-              setStageFilter(e.target.value)
-            }}
-          >
-            <option value="">Semua Tahap</option>
-            <option value="PRD">PRD</option>
-            <option value="ERD">ERD</option>
-            <option value="DESIGN">DESIGN</option>
-            <option value="AGENT">AGENT</option>
-            <option value="PROGRESS">PROGRESS</option>
-          </Select>
-          <Select
-            value={statusFilter}
-            onChange={(e) => {
-              setPage(1)
-              setStatusFilter(e.target.value)
-            }}
-          >
-            <option value="">Semua Status</option>
-            <option value="SUCCESS">Berhasil</option>
-            <option value="FAILED">Gagal</option>
-          </Select>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportCsv}
-            disabled={logs.length === 0}
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </Button>
         </div>
       </div>
 
@@ -232,143 +196,160 @@ export default function AdminUsagePage() {
             </Card>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="space-y-3 p-4">
-              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Distribusi Token per Model
-              </h2>
-              {stats.topModels && stats.topModels.length > 0 ? (
-                <div className="space-y-3">
-                  {stats.topModels.map((m) => {
-                    const widthPct = Math.max(4, Math.round((m.totalTokens / maxModelTokens) * 100))
-                    return (
-                      <div key={`${m.provider}-${m.model}`} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-mono font-medium text-[var(--color-text-primary)]">
-                            {m.provider} / {m.model}
-                          </span>
-                          <span className="text-[var(--color-text-secondary)]">
-                            {m.totalTokens.toLocaleString('id-ID')} token ({m.count}x)
-                          </span>
-                        </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-                          <div
-                            className="h-full rounded-full bg-[var(--color-brand)]"
-                            style={{ width: `${widthPct}%` }}
-                          />
-                        </div>
+          <Card className="space-y-3 p-4">
+            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Distribusi Token per Model
+            </h2>
+            {stats.topModels && stats.topModels.length > 0 ? (
+              <div className="space-y-3">
+                {stats.topModels.map((m) => {
+                  const widthPct = Math.max(4, Math.round((m.totalTokens / maxModelTokens) * 100))
+                  return (
+                    <div key={`${m.provider}-${m.model}`} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-mono font-medium text-[var(--color-text-primary)]">
+                          {m.provider} / {m.model}
+                        </span>
+                        <span className="text-[var(--color-text-secondary)]">
+                          {m.totalTokens.toLocaleString('id-ID')} token ({m.count}x)
+                        </span>
                       </div>
-                    )
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-[var(--color-text-muted)]">Belum ada data model.</p>
-              )}
-            </Card>
-
-            <Card className="space-y-3 p-4">
-              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Rasio Keberhasilan Generasi
-              </h2>
-              <div className="space-y-2">
-                <div className="flex h-3 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-                  {totalStatus > 0 && (
-                    <>
-                      <div
-                        className="h-full bg-[var(--color-success)]"
-                        style={{ width: `${successPct}%` }}
-                      />
-                      <div
-                        className="h-full bg-[var(--color-error)]"
-                        style={{ width: `${100 - successPct}%` }}
-                      />
-                    </>
-                  )}
-                </div>
-                <div className="flex justify-between text-xs text-[var(--color-text-secondary)]">
-                  <span>
-                    Berhasil: {successCount} ({successPct}%)
-                  </span>
-                  <span>
-                    Gagal: {failedCount} ({totalStatus > 0 ? 100 - successPct : 0}%)
-                  </span>
-                </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
+                        <div
+                          className="h-full rounded-full bg-[var(--color-brand)]"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
-            </Card>
-          </div>
-        </>
-      )}
-
-      {loading ? (
-        <Card className="space-y-3 p-5">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-        </Card>
-      ) : logs.length === 0 ? (
-        <EmptyState
-          title="Belum ada log penggunaan"
-          description="Log pemanggilan LLM akan muncul di sini setelah ada generasi dokumen."
-        />
-      ) : (
-        <>
-          <Card className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-xs text-[var(--color-text-secondary)]">
-                  <th className="px-4 py-3 font-semibold">Waktu</th>
-                  <th className="px-4 py-3 font-semibold">Proyek</th>
-                  <th className="px-4 py-3 font-semibold">Tahap</th>
-                  <th className="px-4 py-3 font-semibold">Model</th>
-                  <th className="px-4 py-3 font-semibold">Token</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((log) => (
-                  <tr key={log.id} className="border-b border-[var(--color-border)] last:border-0">
-                    <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)]">
-                      {new Date(log.createdAt).toLocaleString('id-ID')}
-                    </td>
-                    <td className="px-4 py-3 text-[var(--color-text-primary)]">
-                      {log.project?.name || '-'}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">{log.stage}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{log.model}</td>
-                    <td className="px-4 py-3 text-xs">{log.totalTokens.toLocaleString('id-ID')}</td>
-                    <td className="px-4 py-3">
-                      <Badge status={log.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            ) : (
+              <p className="text-xs text-[var(--color-text-muted)]">Belum ada data model.</p>
+            )}
           </Card>
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Sebelumnya
-              </Button>
-              <span className="text-sm text-[var(--color-text-secondary)]">
-                Halaman {page} dari {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Berikutnya
-              </Button>
-            </div>
-          )}
         </>
       )}
+
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
+            Riwayat Generasi
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={stageFilter}
+              onChange={(e) => {
+                setPage(1)
+                setStageFilter(e.target.value)
+              }}
+            >
+              <option value="">Semua Tahap</option>
+              <option value="PRD">PRD</option>
+              <option value="ERD">ERD</option>
+              <option value="DESIGN">DESIGN</option>
+              <option value="AGENT">AGENT</option>
+              <option value="PROGRESS">PROGRESS</option>
+            </Select>
+            <Select
+              value={statusFilter}
+              onChange={(e) => {
+                setPage(1)
+                setStatusFilter(e.target.value)
+              }}
+            >
+              <option value="">Semua Status</option>
+              <option value="SUCCESS">Berhasil</option>
+              <option value="FAILED">Gagal</option>
+            </Select>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={logs.length === 0}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
+          </div>
+        </div>
+
+        {loading ? (
+          <Card className="space-y-3 p-5">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </Card>
+        ) : logs.length === 0 ? (
+          <EmptyState
+            title="Belum ada log penggunaan"
+            description="Log pemanggilan LLM akan muncul di sini setelah ada generasi dokumen."
+          />
+        ) : (
+          <>
+            <Card className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-xs text-[var(--color-text-secondary)]">
+                    <th className="px-4 py-3 font-semibold">Waktu</th>
+                    <th className="px-4 py-3 font-semibold">Proyek</th>
+                    <th className="px-4 py-3 font-semibold">Tahap</th>
+                    <th className="px-4 py-3 font-semibold">Model</th>
+                    <th className="px-4 py-3 font-semibold">Token</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {logs.map((log) => (
+                    <tr
+                      key={log.id}
+                      className="border-b border-[var(--color-border)] last:border-0"
+                    >
+                      <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)]">
+                        {new Date(log.createdAt).toLocaleString('id-ID')}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-text-primary)]">
+                        {log.project?.name || '-'}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs">{log.stage}</td>
+                      <td className="px-4 py-3 font-mono text-xs">{log.model}</td>
+                      <td className="px-4 py-3 text-xs">
+                        {log.totalTokens.toLocaleString('id-ID')}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge status={log.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Sebelumnya
+                </Button>
+                <span className="text-sm text-[var(--color-text-secondary)]">
+                  Halaman {page} dari {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Berikutnya
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
