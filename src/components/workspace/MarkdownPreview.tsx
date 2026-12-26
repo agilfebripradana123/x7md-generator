@@ -4,7 +4,13 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { MermaidPreview } from '@/components/workspace/MermaidPreview'
 
-export function MarkdownPreview({ content }: { content: string }) {
+export function MarkdownPreview({
+  content,
+  isStreaming = false,
+}: {
+  content: string
+  isStreaming?: boolean
+}) {
   if (!content.trim()) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-sm text-[var(--color-text-muted)]">
@@ -68,6 +74,13 @@ export function MarkdownPreview({ content }: { content: string }) {
             const raw = String(children).replace(/\n$/, '')
 
             if (lang === 'mermaid') {
+              if (isStreaming) {
+                return (
+                  <div className="my-3 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-mermaid-bg)] p-4 text-xs text-[var(--color-text-muted)]">
+                    Menunggu diagram Mermaid selesai di-generate...
+                  </div>
+                )
+              }
               return <MermaidPreview chart={raw} />
             }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  AlertTriangle,
   CheckCircle2,
   Copy,
   Download,
@@ -56,7 +57,11 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [versions, setVersions] = useState<VersionItem[]>([])
   const [restoreTarget, setRestoreTarget] = useState<number | null>(null)
+  const [errorBanner, setErrorBanner] = useState<string>('')
+  const [previewContent, setPreviewContent] = useState<string>('')
   const abortRef = useRef<AbortController | null>(null)
+  const editorRef = useRef<HTMLTextAreaElement | null>(null)
+  const previewContainerRef = useRef<HTMLDivElement | null>(null)
 
   const loadProject = useCallback(async () => {
     const res = await fetch(`/api/projects/${projectId}`)
@@ -107,6 +112,22 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
   }, [activeDoc, loadActiveDocumentContent])
 
   const isDirty = content !== savedContent
+
+  useEffect(() => {
+    const delay = streaming ? 150 : 0
+    const timer = setTimeout(() => {
+      setPreviewContent(content)
+      if (streaming) {
+        if (editorRef.current) {
+          editorRef.current.scrollTop = editorRef.current.scrollHeight
+        }
+        if (previewContainerRef.current) {
+          previewContainerRef.current.scrollTop = previewContainerRef.current.scrollHeight
+        }
+      }
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [content, streaming])
 
   const handleSaveManual = useCallback(async () => {
     if (!activeDoc || !isDirty || streaming) return
@@ -190,8 +211,11 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
               if (currentEvent === 'chunk' && payload.text) {
                 setContent((prev) => prev + payload.text)
               } else if (currentEvent === 'error') {
-                showToast(payload.message || 'Generasi gagal', 'error')
+                const msg = payload.message || 'Generasi gagal'
+                setErrorBanner(msg)
+                showToast(msg, 'error')
               } else if (currentEvent === 'done') {
+                setErrorBanner('')
                 showToast('Generasi selesai', 'success')
               }
             } catch {
@@ -323,13 +347,22 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
             <button
               key={doc.id}
               type="button"
-              onClick={() => setActiveDocId(doc.id)}
+              onClick={() => {
+                setErrorBanner('')
+                setActiveDocId(doc.id)
+              }}
+              title={
+                locked
+                  ? `Setujui ${project.documents[idx - 1].type} terlebih dahulu`
+                  : `Buka ${doc.type}`
+              }
               className={`flex shrink-0 items-center gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-xs font-medium transition-colors ${
                 selected
                   ? 'border-[var(--color-brand)] bg-[var(--color-brand-subtle)] text-[var(--color-brand)]'
                   : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]'
               }`}
             >
+              <span className="font-mono text-[10px] opacity-70">{idx + 1}.</span>
               {locked && <Lock className="h-3 w-3" />}
               <span>{doc.type}</span>
               <Badge status={doc.status}>{doc.status}</Badge>
@@ -337,6 +370,34 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
           )
         })}
       </div>
+
+      {isLocked && prevDoc && (
+        <div className="border-[var(--color-warning)]/30 flex items-center gap-2.5 rounded-[var(--radius-md)] border bg-[var(--color-warning-subtle)] px-3.5 py-2.5 text-xs text-[var(--color-warning)]">
+          <Lock className="h-4 w-4 shrink-0" />
+          <span>
+            Tahap <strong>{activeDoc?.type}</strong> masih terkunci. Setujui (Approve){' '}
+            <strong>{prevDoc.type}</strong> terlebih dahulu untuk membuka tahap ini.
+          </span>
+        </div>
+      )}
+
+      {errorBanner && (
+        <div className="border-[var(--color-error)]/30 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border bg-[var(--color-error-subtle)] px-3.5 py-2.5 text-xs text-[var(--color-error)]">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{errorBanner}</span>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              runSseStream(`/api/projects/${projectId}/generate`, { stage: activeDoc?.type })
+            }
+          >
+            Coba Lagi
+          </Button>
+        </div>
+      )}
 
       <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -426,6 +487,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className={`${mobileTab === 'editor' ? 'block' : 'hidden'} xl:block`}>
           <textarea
+            ref={editorRef}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             readOnly={streaming}
@@ -439,7 +501,9 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
             mobileTab === 'preview' ? 'block' : 'hidden'
           } xl:block`}
         >
-          <MarkdownPreview content={content} />
+          <div ref={previewContainerRef} className="h-full overflow-y-auto">
+            <MarkdownPreview content={previewContent} isStreaming={streaming} />
+          </div>
         </Card>
       </div>
 
