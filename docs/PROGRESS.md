@@ -6,7 +6,7 @@
 | ---------- | --------------------------- | ------------------ | ------- |
 | **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
 | **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
-| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 19%     |
+| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 35%     |
 | **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai   | 0%      |
 | **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
 
@@ -74,11 +74,11 @@
 
 ### 2.2 Project CRUD
 
-- [ ] **[T2.7]** `POST /api/projects` — create project (brief + preset + clarifier) → `201`
-- [ ] **[T2.8]** `GET /api/projects` — list user projects (paginated, cursor, filter status)
-- [ ] **[T2.9]** `GET /api/projects/[id]` — detail project + documents + versions summary
-- [ ] **[T2.10]** `PATCH /api/projects/[id]` — update brief/clarifier/status
-- [ ] **[T2.11]** `DELETE /api/projects/[id]` — soft delete (set `deletedAt`)
+- [x] **[T2.7]** `POST /api/projects` — create project (brief + preset + clarifier) → `201`
+- [x] **[T2.8]** `GET /api/projects` — list user projects (paginated, cursor, filter status)
+- [x] **[T2.9]** `GET /api/projects/[id]` — detail project + documents + versions summary
+- [x] **[T2.10]** `PATCH /api/projects/[id]` — update brief/clarifier/status
+- [x] **[T2.11]** `DELETE /api/projects/[id]` — soft delete (set `deletedAt`)
 
 ### 2.3 Tech Stack Preset (Admin)
 
@@ -283,3 +283,9 @@ flowchart TD
 | M4: UI Complete       | Hari 9         | Fase 3 selesai, semua halaman responsif, aksesibel           |
 | M5: Release Candidate | Hari 12        | Fase 4 selesai, build production OK, deploy staging verified |
 | M6: Production        | Hari 14        | Smoke test production lolos, monitoring aktif                |
+
+---
+
+## Protokol Penyelesaian Tugas (Wajib Setiap Akhir Sesi)
+
+- Setiap akhir sesi yang sudah lolos verifikasi `npm run lint`, `npx tsc --noEmit`, `npm run db:generate`, dan `npm run build`, WAJIB melakukan `git status` (pastikan `.env` tidak ikut), `git commit` dengan pesan konvensional, dan `git push origin main`.

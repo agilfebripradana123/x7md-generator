@@ -17,7 +17,7 @@ export default auth((req) => {
     }
   }
 
-  if (pathname.startsWith('/dashboard')) {
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/projects')) {
     if (!session?.user) {
       return NextResponse.redirect(new URL('/login', req.url))
     }
@@ -27,5 +27,5 @@ export default auth((req) => {
 })
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*', '/projects/:path*', '/admin/:path*'],
 }
