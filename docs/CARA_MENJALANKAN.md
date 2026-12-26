@@ -6,14 +6,15 @@ Panduan praktis menjalankan aplikasi x7md Generator dari setup awal sampai devel
 
 ## 1. Prasyarat Sistem
 
-| Komponen | Versi Minimum | Verifikasi |
-|---|---|---|
-| **Node.js** | v18.17.0+ | `node -v` |
-| **npm** | v9.0.0+ | `npm -v` |
-| **MySQL** | v8.0+ | `mysql --version` |
-| **Git** | v2.0+ | `git --version` |
+| Komponen    | Versi Minimum | Verifikasi        |
+| ----------- | ------------- | ----------------- |
+| **Node.js** | v18.17.0+     | `node -v`         |
+| **npm**     | v9.0.0+       | `npm -v`          |
+| **MySQL**   | v8.0+         | `mysql --version` |
+| **Git**     | v2.0+         | `git --version`   |
 
 **Catatan penting:**
+
 - **Hindari nama folder dengan huruf kapital** saat clone/inisialisasi proyek. npm tidak menerima package name dengan huruf besar. Gunakan `x7md-generator` (lowercase + hyphen).
 - Pastikan MySQL server berjalan di port default `3306` atau sesuaikan `DATABASE_URL` di `.env`.
 
@@ -35,30 +36,34 @@ npm install
 ### Setup Environment Variables
 
 **Bash/Linux/macOS:**
+
 ```bash
 cp .env.example .env
 ```
 
 **PowerShell/Windows:**
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
 **Edit `.env`** dengan editor favorit dan isi variabel berikut:
 
-| Variabel | Deskripsi | Contoh | Required |
-|---|---|---|---|
-| `DATABASE_URL` | MySQL connection string | `mysql://root:password@localhost:3306/x7md_generator` | ✓ |
-| `NEXTAUTH_URL` | Base URL aplikasi | `http://localhost:3000` | ✓ |
-| `NEXTAUTH_SECRET` | Secret JWT (32+ chars) | Generate: `openssl rand -base64 32` | ✓ |
-| `LLM_PROVIDER` | Provider LLM | `openai` atau `anthropic` | ✓ |
-| `LLM_MODEL` | Nama model | `gpt-4o-mini` / `claude-3-5-sonnet` | ✓ |
-| `LLM_API_KEY` | API key provider LLM | `sk-...` / `sk-ant-...` | ✓ |
-| `SEED_ADMIN_NAME` | Nama admin saat seed | `Admin` | ✓ |
-| `SEED_ADMIN_EMAIL` | Email admin saat seed | `admin@x7md.local` | ✓ |
-| `SEED_ADMIN_PASSWORD` | Password admin saat seed | `changeme123` | ✓ |
+| Variabel              | Deskripsi                                       | Contoh                                                | Required |
+| --------------------- | ----------------------------------------------- | ----------------------------------------------------- | -------- |
+| `DATABASE_URL`        | MySQL connection string                         | `mysql://root:password@localhost:3306/x7md_generator` | ✓        |
+| `NEXTAUTH_URL`        | Base URL aplikasi                               | `http://localhost:3000`                               | ✓        |
+| `NEXTAUTH_SECRET`     | Secret JWT (32+ chars)                          | Generate: `openssl rand -base64 32`                   | ✓        |
+| `LLM_PROVIDER`        | Provider LLM                                    | `openai` atau `anthropic`                             | ✓        |
+| `LLM_MODEL`           | Nama model                                      | `gpt-4o-mini` / `claude-3-5-sonnet`                   | ✓        |
+| `LLM_BASE_URL`        | Endpoint OpenAI-compatible (mis. 9router lokal) | `http://127.0.0.1:20128/v1`                           | Opsional |
+| `LLM_API_KEY`         | API key provider LLM                            | `sk-...` / `sk-ant-...`                               | ✓        |
+| `SEED_ADMIN_NAME`     | Nama admin saat seed                            | `Admin`                                               | ✓        |
+| `SEED_ADMIN_EMAIL`    | Email admin saat seed                           | `admin@x7md.local`                                    | ✓        |
+| `SEED_ADMIN_PASSWORD` | Password admin saat seed                        | `changeme123`                                         | ✓        |
 
 **⚠️ Keamanan:**
+
 - Jangan commit file `.env` ke repository.
 - Di production, generate `NEXTAUTH_SECRET` unik: `openssl rand -base64 32`.
 - `LLM_API_KEY` hanya disimpan di environment server, tidak masuk database.
@@ -96,6 +101,7 @@ npm run db:seed
 ```
 
 Seed bersifat **idempotent** (aman dijalankan berulang kali). Data yang di-seed:
+
 - 1 akun Admin (dari env `SEED_ADMIN_*`)
 - 3 preset tech stack (Next.js+Prisma+MySQL, Laravel+Blade/API, Flutter+REST API)
 - 1 konfigurasi LLM aktif (dari env `LLM_PROVIDER` & `LLM_MODEL`)
@@ -182,6 +188,7 @@ npm run lint && npx tsc --noEmit && npm run db:generate && npm run build
 **Penyebab:** MySQL tidak berjalan atau `DATABASE_URL` salah.
 
 **Solusi:**
+
 ```bash
 # Windows (XAMPP)
 # Buka XAMPP Control Panel, start MySQL
@@ -202,6 +209,7 @@ Pastikan `DATABASE_URL` di `.env` cocok dengan kredensial MySQL lokal.
 **Penyebab:** Port 3000 sudah terpakai aplikasi lain.
 
 **Solusi:**
+
 ```bash
 # Ganti port sementara
 PORT=3001 npm run dev
@@ -222,6 +230,7 @@ lsof -ti:3000 | xargs kill
 **Penyebab:** Prisma Client belum di-generate atau import salah di client component.
 
 **Solusi:**
+
 ```bash
 npm run db:generate
 ```
@@ -235,6 +244,7 @@ Pastikan `prisma.ts` hanya di-import di Server Component atau API Route, **tidak
 **Penyebab:** Environment variable `LLM_API_KEY` belum diisi di `.env`.
 
 **Solusi:**
+
 1. Edit `.env`, tambahkan API key valid dari OpenAI/Anthropic.
 2. Restart dev server (`Ctrl+C` lalu `npm run dev` lagi).
 
@@ -245,6 +255,7 @@ Pastikan `prisma.ts` hanya di-import di Server Component atau API Route, **tidak
 **Penyebab:** Schema Prisma tidak sinkron dengan database.
 
 **Solusi (Dev Only):**
+
 ```bash
 npx prisma migrate reset
 # PERINGATAN: Menghapus semua data, lalu migrasi ulang + seed
@@ -254,20 +265,20 @@ npx prisma migrate reset
 
 ## 7. Perintah Referensi
 
-| Perintah | Fungsi |
-|---|---|
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run start` | Jalankan production build |
-| `npm run lint` | ESLint check |
-| `npm run format` | Format kode (Prettier) |
-| `npm run db:generate` | Generate Prisma Client |
-| `npm run db:push` | Push schema ke DB (dev, tanpa migrasi) |
-| `npm run db:migrate` | Buat & jalankan migrasi (dev) |
-| `npm run db:seed` | Seed data awal |
-| `npx prisma studio` | GUI database |
-| `npx prisma migrate reset` | Reset DB + seed (dev only) |
-| `npx tsc --noEmit` | Type check tanpa emit |
+| Perintah                   | Fungsi                                 |
+| -------------------------- | -------------------------------------- |
+| `npm run dev`              | Development server                     |
+| `npm run build`            | Production build                       |
+| `npm run start`            | Jalankan production build              |
+| `npm run lint`             | ESLint check                           |
+| `npm run format`           | Format kode (Prettier)                 |
+| `npm run db:generate`      | Generate Prisma Client                 |
+| `npm run db:push`          | Push schema ke DB (dev, tanpa migrasi) |
+| `npm run db:migrate`       | Buat & jalankan migrasi (dev)          |
+| `npm run db:seed`          | Seed data awal                         |
+| `npx prisma studio`        | GUI database                           |
+| `npx prisma migrate reset` | Reset DB + seed (dev only)             |
+| `npx tsc --noEmit`         | Type check tanpa emit                  |
 
 ---
 
@@ -287,6 +298,7 @@ Next.js otomatis membaca `.env.local` jika `.env` tidak ada.
 ## 9. Next Steps
 
 Setelah aplikasi berjalan:
+
 1. Login dengan kredensial admin dari `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
 2. Buat proyek baru via dashboard.
 3. Isi brief proyek dan jalankan pipeline generate.

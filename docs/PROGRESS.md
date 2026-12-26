@@ -6,7 +6,7 @@
 | ---------- | --------------------------- | ------------------ | ------- |
 | **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
 | **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
-| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 35%     |
+| **Fase 2** | Backend / API & Auth        | 🔄 Sedang Berjalan | 55%     |
 | **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai   | 0%      |
 | **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
 
@@ -96,22 +96,22 @@
 
 ### 2.5 Pipeline Generation (Core)
 
-- [ ] **[T2.20]** `POST /api/projects/[id]/generate` — start generation for next pending document
+- [x] **[T2.20]** `POST /api/projects/[id]/generate` — start generation for next pending document
   - Validate gate: previous doc `status === 'APPROVED'`
   - Create `GenerationRun` (status `STREAMING`)
   - Build context: brief + preset + clarifier + approved summaries (context compression)
   - Return SSE stream via `ReadableStream`
-- [ ] **[T2.21]** SSE handler di `app/api/projects/[id]/generate/stream/route.ts`:
+- [x] **[T2.21]** SSE handler di `app/api/projects/[id]/generate/stream/route.ts`:
   - Chunk markup stream dari LLM provider
   - On complete: create `DocumentVersion` (source `GENERATE`), update `Document.latestVersionNumber`, `status = 'DRAFT'`
   - Log `LlmUsageLog` (tokens, status)
-- [ ] **[T2.22]** `POST /api/projects/[id]/documents/[docId]/approve` — approve current version
+- [x] **[T2.22]** `POST /api/projects/[id]/documents/[docId]/approve` — approve current version
   - Transaction: set `Document.status = 'APPROVED'`, `approvedAt = now()`, create next document if not exist (`status = 'PENDING'`)
-- [ ] **[T2.23]** `POST /api/projects/[id]/documents/[docId]/regenerate` — new version
+- [x] **[T2.23]** `POST /api/projects/[id]/documents/[docId]/regenerate` — new version
   - Create new `DocumentVersion` (source `REGENERATE`), increment version, keep `status = 'DRAFT'`
-- [ ] **[T2.24]** `PATCH /api/projects/[id]/documents/[docId]/content` — manual edit save
+- [x] **[T2.24]** `PATCH /api/projects/[id]/documents/[docId]/content` — manual edit save
   - Create `DocumentVersion` (source `EDIT`, `createdById = userId`)
-- [ ] **[T2.25]** `POST /api/projects/[id]/documents/[docId]/restore` — restore version
+- [x] **[T2.25]** `POST /api/projects/[id]/documents/[docId]/restore` — restore version
   - Create `DocumentVersion` (source `RESTORE`) from selected version content
 
 ### 2.6 Version History
