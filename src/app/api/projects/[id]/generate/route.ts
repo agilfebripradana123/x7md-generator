@@ -57,18 +57,24 @@ export async function POST(req: Request, context: RouteContext) {
   }
 
   const llmConfig = await resolveActiveLlmConfig()
-  const run = await prisma.generationRun.create({
-    data: {
-      projectId,
-      documentId: ctx.targetDoc.id,
-      llmConfigId: llmConfig.id,
-      stage: ctx.targetDoc.type,
-      status: 'STREAMING',
-      provider: llmConfig.provider,
-      model: llmConfig.model,
-      startedAt: new Date(),
-    },
-  })
+  const [run] = await prisma.$transaction([
+    prisma.generationRun.create({
+      data: {
+        projectId,
+        documentId: ctx.targetDoc.id,
+        llmConfigId: llmConfig.id,
+        stage: ctx.targetDoc.type,
+        status: 'STREAMING',
+        provider: llmConfig.provider,
+        model: llmConfig.model,
+        startedAt: new Date(),
+      },
+    }),
+    prisma.project.update({
+      where: { id: projectId },
+      data: { status: 'GENERATING' },
+    }),
+  ])
 
   const messages = buildStageMessages(ctx.targetDoc.type, {
     projectName: ctx.project.name,

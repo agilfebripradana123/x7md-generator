@@ -112,6 +112,11 @@ export async function saveGeneratedDocumentVersion(params: {
       },
     })
 
+    await tx.project.update({
+      where: { id: params.projectId },
+      data: { status: 'REVIEWING' },
+    })
+
     await tx.llmUsageLog.create({
       data: {
         userId: params.userId,

@@ -114,11 +114,11 @@ export default function DashboardPage() {
           }}
         >
           <option value="">Semua Status</option>
-          <option value="DRAFT">Draft</option>
-          <option value="CLARIFYING">Clarifying</option>
-          <option value="GENERATING">Generating</option>
-          <option value="REVIEWING">Reviewing</option>
-          <option value="COMPLETED">Completed</option>
+          <option value="DRAFT">Draf</option>
+          <option value="CLARIFYING">Klarifikasi</option>
+          <option value="GENERATING">Membuat</option>
+          <option value="REVIEWING">Ditinjau</option>
+          <option value="COMPLETED">Selesai</option>
         </Select>
       </div>
 

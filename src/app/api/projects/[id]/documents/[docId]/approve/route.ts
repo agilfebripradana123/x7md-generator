@@ -63,6 +63,17 @@ export async function POST(_req: Request, context: RouteContext) {
       }
     }
 
+    const allDocs = await tx.document.findMany({
+      where: { projectId },
+      select: { status: true },
+    })
+    const allApproved = allDocs.length >= 5 && allDocs.every((d) => d.status === 'APPROVED')
+
+    await tx.project.update({
+      where: { id: projectId },
+      data: { status: allApproved ? 'COMPLETED' : 'REVIEWING' },
+    })
+
     return updated
   })
 
