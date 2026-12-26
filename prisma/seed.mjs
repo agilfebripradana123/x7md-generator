@@ -70,17 +70,31 @@ async function main() {
     });
   }
 
-  const llmProvider = process.env.LLM_PROVIDER || 'openai';
-  const llmModel = process.env.LLM_MODEL || 'gpt-4o-mini';
+  const llmProvider = process.env.LLM_PROVIDER || 'OPENAI_COMPATIBLE';
+  const llmModel = process.env.NINEROUTER_DEFAULT_MODEL || process.env.LLM_MODEL || 'bansossss';
+  const llmBaseUrl = process.env.NINEROUTER_BASE_URL || process.env.LLM_BASE_URL || 'http://127.0.0.1:20128/v1';
 
   await prisma.llmConfig.upsert({
     where: { name: 'Default Active LLM' },
-    update: { provider: llmProvider, model: llmModel, isActive: true },
+    update: {
+      provider: llmProvider,
+      model: llmModel,
+      params: {
+        baseUrl: llmBaseUrl,
+        apiKeyEnvName: 'NINEROUTER_API_KEY',
+        temperature: 0.3,
+      },
+      isActive: true,
+    },
     create: {
       name: 'Default Active LLM',
       provider: llmProvider,
       model: llmModel,
-      params: { temperature: 0.3 },
+      params: {
+        baseUrl: llmBaseUrl,
+        apiKeyEnvName: 'NINEROUTER_API_KEY',
+        temperature: 0.3,
+      },
       isActive: true,
     },
   });

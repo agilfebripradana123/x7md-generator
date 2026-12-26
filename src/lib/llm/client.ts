@@ -30,22 +30,28 @@ export async function resolveActiveLlmConfig(): Promise<LlmRuntimeConfig> {
   const params = (dbConfig?.params as Record<string, unknown> | null) ?? {}
   const baseUrl =
     (typeof params.baseUrl === 'string' && params.baseUrl) ||
+    process.env.NINEROUTER_BASE_URL ||
     process.env.LLM_BASE_URL ||
     'http://127.0.0.1:20128/v1'
 
   const apiKeyEnvName =
     typeof params.apiKeyEnvName === 'string' && params.apiKeyEnvName
       ? params.apiKeyEnvName
-      : 'LLM_API_KEY'
+      : 'NINEROUTER_API_KEY'
 
-  const apiKey = process.env[apiKeyEnvName] || process.env.LLM_API_KEY || ''
+  const apiKey =
+    process.env[apiKeyEnvName] || process.env.NINEROUTER_API_KEY || process.env.LLM_API_KEY || ''
   const temperature = typeof params.temperature === 'number' ? params.temperature : 0.3
   const maxTokens = typeof params.maxTokens === 'number' ? params.maxTokens : 4096
 
   return {
     id: dbConfig?.id ?? null,
-    provider: dbConfig?.provider || process.env.LLM_PROVIDER || 'openai',
-    model: dbConfig?.model || process.env.LLM_MODEL || 'gpt-4o-mini',
+    provider: dbConfig?.provider || process.env.LLM_PROVIDER || 'OPENAI_COMPATIBLE',
+    model:
+      dbConfig?.model ||
+      process.env.NINEROUTER_DEFAULT_MODEL ||
+      process.env.LLM_MODEL ||
+      'bansossss',
     baseUrl: baseUrl.replace(/\/+$/, ''),
     apiKey,
     temperature,
