@@ -2,13 +2,13 @@
 
 ## Status Proyek
 
-| Fase       | Deskripsi                   | Status           | Progres |
-| ---------- | --------------------------- | ---------------- | ------- |
-| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai       | 100%    |
-| **Fase 1** | Database & Seeder           | ✅ Selesai       | 100%    |
-| **Fase 2** | Backend / API & Auth        | ✅ Selesai       | 100%    |
-| **Fase 3** | Frontend & UI               | ⬜ Belum Dimulai | 0%      |
-| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai | 0%      |
+| Fase       | Deskripsi                   | Status             | Progres |
+| ---------- | --------------------------- | ------------------ | ------- |
+| **Fase 0** | Setup & Konfigurasi Dasar   | ✅ Selesai         | 100%    |
+| **Fase 1** | Database & Seeder           | ✅ Selesai         | 100%    |
+| **Fase 2** | Backend / API & Auth        | ✅ Selesai         | 100%    |
+| **Fase 3** | Frontend & UI               | 🔄 Sedang Berjalan | 30%     |
+| **Fase 4** | Testing, Audit & Deployment | ⬜ Belum Dimulai   | 0%      |
 
 > **Catatan:** `AGENT.md` belum tersedia. Buat terlebih dahulu agar Fase 2/3 memiliki panduan arsitektur LLM chain & context compression.
 
@@ -137,16 +137,16 @@
 
 ### 3.1 Auth & Layout
 
-- [ ] **[T3.1]** Login page (`/login`) — form credentials, error toast, redirect to `/dashboard`
-- [ ] **[T3.2]** Register page (`/register`) — create first user as ADMIN, subsequent as USER
-- [ ] **[T3.3]** App Shell (TopBar, Sidebar, Main) — responsive per `DESIGN.md`
+- [x] **[T3.1]** Login page (`/login`) — form credentials, error toast, redirect to `/dashboard`
+- [x] **[T3.2]** Register page (`/register`) — create first user as ADMIN, subsequent as USER
+- [x] **[T3.3]** App Shell (TopBar, Sidebar, Main) — responsive per `DESIGN.md`
 - [ ] **[T3.4]** Project Switcher di TopBar (dropdown daftar proyek user, create new)
 
 ### 3.2 Dashboard Project List
 
-- [ ] **[T3.5]** Grid `ProjectCard` — nama, status badge, updatedAt, action menu (Open, Delete)
-- [ ] **[T3.6]** Empty state dengan CTA "Buat Proyek Baru" → modal create
-- [ ] **[T3.7]** Create Project Modal — stepper: Nama → Preset → Brief → Clarifier → Submit
+- [x] **[T3.5]** Grid `ProjectCard` — nama, status badge, updatedAt, action menu (Open, Delete)
+- [x] **[T3.6]** Empty state dengan CTA "Buat Proyek Baru" → modal create
+- [x] **[T3.7]** Create Project Modal — stepper: Nama → Preset → Brief → Clarifier → Submit
 
 ### 3.3 Brief & Clarifier Page (`/projects/[id]/brief`)
 
@@ -185,10 +185,10 @@
 
 ### 3.8 Global UX Polish
 
-- [ ] **[T3.28]** Toast system (success/warning/error/info) — top-right, auto-dismiss
-- [ ] **[T3.29]** Loading skeletons untuk list/table (ProjectCard, DocumentEditor, Admin tables)
-- [ ] **[T3.30]** Focus-visible ring, skip link, aria-live pada streaming & toast
-- [ ] **[T3.31]** Dark mode toggle (persist di localStorage, sync class ke `html`)
+- [x] **[T3.28]** Toast system (success/warning/error/info) — top-right, auto-dismiss
+- [x] **[T3.29]** Loading skeletons untuk list/table (ProjectCard, DocumentEditor, Admin tables)
+- [x] **[T3.30]** Focus-visible ring, skip link, aria-live pada streaming & toast
+- [x] **[T3.31]** Dark mode toggle (persist di localStorage, sync class ke `html`)
 
 ---
 
