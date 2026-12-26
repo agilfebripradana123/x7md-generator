@@ -59,6 +59,7 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
   const [restoreTarget, setRestoreTarget] = useState<number | null>(null)
   const [errorBanner, setErrorBanner] = useState<string>('')
   const [previewContent, setPreviewContent] = useState<string>('')
+  const [descExpanded, setDescExpanded] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const editorRef = useRef<HTMLTextAreaElement | null>(null)
   const previewContainerRef = useRef<HTMLDivElement | null>(null)
@@ -326,25 +327,51 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
   const activeIdx = project.documents.findIndex((d) => d.id === activeDoc?.id)
   const prevDoc = activeIdx > 0 ? project.documents[activeIdx - 1] : null
   const isLocked = Boolean(prevDoc && prevDoc.status !== 'APPROVED')
+  const approvedCount = project.documents.filter((d) => d.status === 'APPROVED').length
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--color-text-primary)]">{project.name}</h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">{project.description}</p>
+      <Card className="p-4 sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-2xl">
+                {project.name}
+              </h1>
+              <span className="border-[var(--color-brand)]/20 inline-flex items-center rounded-[var(--radius-full)] border bg-[var(--color-brand-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-brand)]">
+                {approvedCount}/{project.documents.length} Disetujui
+              </span>
+            </div>
+            <p
+              className={`text-sm leading-relaxed text-[var(--color-text-secondary)] ${
+                descExpanded ? '' : 'line-clamp-2'
+              }`}
+            >
+              {project.description}
+            </p>
+            {project.description.length > 140 && (
+              <button
+                type="button"
+                onClick={() => setDescExpanded((v) => !v)}
+                className="text-xs font-medium text-[var(--color-brand)] hover:underline"
+              >
+                {descExpanded ? 'Sembunyikan' : 'Lihat selengkapnya'}
+              </button>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={handleCopyPrompt}>
+              <Copy className="h-3.5 w-3.5" />
+              Salin Prompt
+            </Button>
+            <Button size="sm" onClick={handleExportZip}>
+              <Download className="h-3.5 w-3.5" />
+              Unduh .zip
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={handleCopyPrompt}>
-            <Copy className="h-3.5 w-3.5" />
-            Salin Prompt
-          </Button>
-          <Button variant="secondary" size="sm" onClick={handleExportZip}>
-            <Download className="h-3.5 w-3.5" />
-            Unduh .zip
-          </Button>
-        </div>
-      </div>
+      </Card>
 
       <div className="overflow-x-auto pb-1">
         <div className="flex min-w-max items-center">
@@ -483,16 +510,12 @@ export function WorkspaceClient({ projectId }: { projectId: string }) {
             </>
           )}
 
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={saving}
-            disabled={!isDirty || streaming}
-            onClick={handleSaveManual}
-          >
-            <Save className="h-3.5 w-3.5" />
-            Simpan
-          </Button>
+          {isDirty && !streaming && (
+            <Button variant="secondary" size="sm" loading={saving} onClick={handleSaveManual}>
+              <Save className="h-3.5 w-3.5" />
+              Simpan Perubahan
+            </Button>
+          )}
 
           <Button
             variant="secondary"
